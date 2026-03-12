@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outreach Dashboard | Daniel Jardim</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>Outreach<span>Pro</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-target="dashboard">
+                    <i>📊</i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="config">
+                    <i>⚙️</i> Configurações
+                </a>
+                <a href="#" class="nav-item" data-target="mineracao">
+                    <i>🎯</i> Captação de Leads
+                </a>
+                <a href="#" class="nav-item" data-target="historico">
+                    <i>📜</i> Histórico
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-title">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageDescription">Status em tempo real do processamento de leads</p>
+                </div>
+                <div class="top-actions">
+                    <button id="btnOpenCampaignModal" class="btn primary"
+                        style="font-size:0.95rem; padding: 0.6rem 1.25rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; transition: all 0.2s;">
+                        <span>🚀</span> Iniciar Nova Campanha
+                    </button>
+                    <div style="display:none;" id="lastUpdate"></div>
+                </div>
+            </header>
+
+            <!-- DASHBOARD VIEW -->
+            <div id="dashboard" class="view-panel active">
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total de Leads</h3>
+                        <div class="value" id="totalLeads">-</div>
+                    </div>
+                    <div class="stat-card success">
+                        <h3>E-mails Enviados</h3>
+                        <div class="value" id="emailsSent">-</div>
+                        <div class="progress-bar">
+                            <div class="fill" id="emailProgress"></div>
+                        </div>
+                        <div class="action-text" id="emailAction">Carregando status...</div>
+                        <div class="countdown-text" id="emailCountdown"></div>
+                    </div>
+                    <div class="stat-card success-wa">
+                        <h3>WhatsApp Enviados</h3>
+                        <div class="value" id="waSent">-</div>
+                        <div class="progress-bar">
+                            <div class="fill" id="waProgress"></div>
+                        </div>
+                        <div class="action-text" id="waAction">Carregando status...</div>
+                        <div class="countdown-text" id="waCountdown"></div>
+                    </div>
+                </section>
+
+                <div class="dashboard-columns">
+                    <section class="leads-section">
+                        <div class="controls">
+                            <input type="text" id="searchInput" placeholder="Buscar por nome ou e-mail...">
+                            <select id="nicheFilter">
+                                <option value="all">Todos os Nichos</option>
+                            </select>
+                            <select id="statusFilter">
+                                <option value="all">Todos os Status</option>
+                                <option value="pending_email">E-mail Pendente</option>
+                                <option value="pending_wa">WA Pendente</option>
+                                <option value="sent_both">Ambos Enviados</option>
+                            </select>
+                        </div>
+                        <div class="table-container">
+                            <table id="leadsTable">
+                                <thead>
+                                    <tr>
+                                        <th>Nome</th>
+                                        <th>Telefone</th>
+                                        <th>E-mail</th>
+                                        <th class="center">E-mail</th>
+                                        <th class="center">WhatsApp</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="leadsBody">
+                                    <!-- Leads -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <div class="side-column">
+                        <section class="chart-section"
+                            style="background: var(--card-bg); padding: 1rem; border-radius: 12px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 0.5rem; flex-shrink: 0;">
+                            <!-- CARD HEADER -->
+                            <div style="display: flex; align-items: flex-start; justify-content: space-between;">
+                                <h3 style="font-size: 1rem; font-weight: 500; color: var(--text-secondary); margin: 0;">
+                                    Analytics Base</h3>
+                            </div>
+
+                            <!-- ANIMATED BAR CHART -->
+                            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; margin-top: 0.25rem;"
+                                aria-label="Base analytics chart">
+                                <!-- E-Mails -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                                    <div
+                                        style="position: relative; display: flex; height: 80px; width: 100%; align-items: flex-end; overflow: hidden; border-radius: 0.5rem; background-color: rgba(255, 255, 255, 0.03);">
+                                        <div id="barEmailUi"
+                                            style="position: relative; width: 100%; border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; padding: 0.25rem; background-color: var(--primary); opacity: 0.9; height: 0%; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);">
+                                            <span id="percEmailUi"
+                                                style="position: absolute; bottom: 0.25rem; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; color: #fff;">0%</span>
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); text-align: center;">E-mail</span>
+                                </div>
+                                <!-- WhatsApp -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                                    <div
+                                        style="position: relative; display: flex; height: 80px; width: 100%; align-items: flex-end; overflow: hidden; border-radius: 0.5rem; background-color: rgba(255, 255, 255, 0.03);">
+                                        <div id="barTelUi"
+                                            style="position: relative; width: 100%; border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; padding: 0.25rem; background-color: var(--accent); opacity: 0.9; height: 0%; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);">
+                                            <span id="percTelUi"
+                                                style="position: absolute; bottom: 0.25rem; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; color: #fff;">0%</span>
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); text-align: center;">Telef.</span>
+                                </div>
+                                <!-- WhatsApp CONFIRMADO -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                                    <div
+                                        style="position: relative; display: flex; height: 80px; width: 100%; align-items: flex-end; overflow: hidden; border-radius: 0.5rem; background-color: rgba(255, 255, 255, 0.03);">
+                                        <div id="barWaUi"
+                                            style="position: relative; width: 100%; border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; padding: 0.25rem; background-color: var(--wa-color); opacity: 0.9; height: 0%; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);">
+                                            <span id="percWaUi"
+                                                style="position: absolute; bottom: 0.25rem; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; color: #fff;">0%</span>
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); text-align: center;">Confirm.</span>
+                                </div>
+                                <!-- Faltando -->
+                                <div style="display: flex; flex-direction: column; align-items: center; gap: 0.25rem;">
+                                    <div
+                                        style="position: relative; display: flex; height: 80px; width: 100%; align-items: flex-end; overflow: hidden; border-radius: 0.5rem; background-color: rgba(255, 255, 255, 0.03);">
+                                        <div id="barIncUi"
+                                            style="position: relative; width: 100%; border-top-left-radius: 0.375rem; border-top-right-radius: 0.375rem; padding: 0.25rem; background-color: #64748b; opacity: 0.9; height: 0%; transition: height 0.8s cubic-bezier(0.22, 1, 0.36, 1);">
+                                            <span id="percIncUi"
+                                                style="position: absolute; bottom: 0.25rem; left: 50%; transform: translateX(-50%); font-size: 0.7rem; font-weight: 600; color: #fff;">0%</span>
+                                        </div>
+                                    </div>
+                                    <span style="font-size: 0.7rem; color: var(--text-secondary); text-align: center;">Incomp.</span>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="logs-section">
+                            <h3>📜 Resumo da Operação</h3>
+                            <div id="operationLogs" class="logs-container">Nenhum log gravado ainda...</div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONFIGURATION VIEW -->
+            <div id="config" class="view-panel">
+                <div class="config-grid">
+                    <!-- WhatsApp Config -->
+                    <div class="config-card">
+                        <div class="card-header">
+                            <div class="header-icon wa-icon">💬</div>
+                            <div>
+                                <h3>WhatsApp (Sessão)</h3>
+                                <p>Gerencie a conexão do bot disparador</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div id="waConfigStatus" class="status-box pending">
+                                Verificando status da sessão...
+                            </div>
+                            <!-- QR Code Area -->
+                            <div id="waQrContainer" class="qr-container" style="display: none;">
+                                <p>Escaneie o QR Code abaixo para conectar:</p>
+                                <img id="waQrImage" src="" alt="QR Code" />
+                                <div class="loader-spinner"></div>
+                            </div>
+                            <div class="card-actions">
+                                <button id="btnWpDisconnect" class="btn danger" style="display: none;">🔌 Desconectar
+                                    Sessão Atual</button>
+                                <button id="btnWpConnect" class="btn primary" style="display: none;">🔗 Inciar Nova
+                                    Conexão</button>
+                            </div>
+                            <div class="help-text">
+                                <small>Futuro: Suporte a múltiplos números.</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Config -->
+                    <div class="config-card">
+                        <div class="card-header">
+                            <div class="header-icon email-icon">📧</div>
+                            <div>
+                                <h3>E-mail (SMTP Google)</h3>
+                                <p>Credenciais para envio das mensagens frias</p>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <form id="emailConfigForm" class="styled-form">
+                                <div class="form-group">
+                                    <label>Endereço de E-mail (Gmail)</label>
+                                    <input type="email" id="emailUser" placeholder="ex: seuemail@gmail.com" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Senha de Aplicativo (16 letras)</label>
+                                    <input type="password" id="emailPass" placeholder="abcd efgh ijkl mnop" required>
+                                </div>
+                                <button type="submit" class="btn primary full-width">💾 Salvar Credenciais</button>
+                            </form>
+                        </div>
+                        <div class="card-footer notice">
+                            <strong>Como configurar?</strong><br>
+                            Você precisa ativar a "Verificação em 2 Etapas" no Google e gerar uma "Senha de APP".<br>
+                            👉 <a href="https://myaccount.google.com/apppasswords" target="_blank">Gerar Senha de App no
+                                Google</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MINERAÇÃO (LEAD CAPTURE) VIEW -->
+            <div id="mineracao" class="view-panel">
+                <div class="miner-layout">
+                    <!-- Configuração da Busca -->
+                    <div class="miner-config">
+                        <h3>Nova Busca de Leads</h3>
+                        <p>Preencha os dados e extraia leads direto do Google Maps para uma nova tabela.</p>
+                        <form id="minerForm" class="styled-form">
+                            <div class="form-group">
+                                <label>Nicho de Mercado</label>
+                                <input type="text" id="nichoInput" placeholder="Ex: Clínicas Odontológicas" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Cidades/Regiões (Localidade)</label>
+                                <input type="text" id="cidadeInput" placeholder="Ex: São Paulo, SP" required>
+                                <small style="display:block; margin-top: 5px; color: var(--accent); cursor: pointer;"
+                                    id="btnOpenMap">📍 Escolher no Mapa Visual</small>
+                            </div>
+
+                            <div class="filters-group">
+                                <label>Dados a Extrair:</label>
+                                <label class="checkbox-box"><input type="checkbox" id="extWp" checked> Números de
+                                    Telefone</label>
+                                <label class="checkbox-box"><input type="checkbox" id="extAddress" checked>
+                                    Endereços</label>
+                                <label class="checkbox-box"><input type="checkbox" id="extSite"> Website</label>
+                                <label class="checkbox-box"><input type="checkbox" id="extEmail"> Procurar E-mails (Deep
+                                    scrape)</label>
+                            </div>
+
+                            <button type="button" id="btnStartMining" class="btn primary pulse-btn">🚀 Iniciar
+                                Mineração</button>
+                        </form>
+                    </div>
+                    <!-- Área de Visualização e Tabela Expandida -->
+                    <div class="miner-preview" style="display: flex; flex-direction: column; flex: 1; min-height: 0;">
+                        <!-- TABELA DE LEADS EM TEMPO REAL -->
+                        <div class="leads-realtime-container" style="background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; height: 100%; display: flex; flex-direction: column; min-height: 0; overflow: hidden;">
+                            <div class="table-header" style="padding: 1rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.02);">
+                                <div style="display: flex; align-items: center; gap: 15px;">
+                                    <h4 style="margin:0; color: var(--text-light);">Leads Encontrados (Tempo Real)</h4>
+                                    <!-- PROGRESSO INTEGRADO AQUI -->
+                                    <div id="miningStatusWrapper" class="mining-status" style="display: none; margin-top: 0; padding: 4px 12px; font-size: 0.8rem;">
+                                        Minerando... Coletados: <b id="miningCountHighlight">0</b>
+                                    </div>
+                                </div>
+                                <span id="minerLeadCount" style="font-size: 0.8rem; background: var(--accent); color: white; padding: 2px 10px; border-radius: 20px; font-weight: bold;">0 Total</span>
+                            </div>
+                            <div class="table-container" style="flex: 1; overflow-y: auto;">
+                                <table id="minerLeadsTable" style="width: 100%; border-collapse: collapse;">
+                                    <thead style="position: sticky; top: 0; background: #1e293b; z-index: 5;">
+                                        <tr>
+                                            <th style="padding: 0.75rem 1rem; font-size: 0.8rem; border-bottom: 1px solid var(--border);">Empresa</th>
+                                            <th style="padding: 0.75rem 1rem; font-size: 0.8rem; border-bottom: 1px solid var(--border);">Cidade</th>
+                                            <th style="padding: 0.75rem 1rem; font-size: 0.8rem; border-bottom: 1px solid var(--border);">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="minerLeadsBody">
+                                        <!-- Preenchido via JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- MODAL DE NOVA CAMPANHA -->
+            <div id="campaignModal" class="modal-overlay"
+                style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(2, 6, 23, 0.98); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(8px);">
+                <div class="modal-content"
+                    style="background: #0f172a; width: 95%; max-width: 1200px; max-height: 90vh; border-radius: 16px; border: 1px solid var(--border); position: relative; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 0 40px rgba(0,0,0,0.8);">
+                    
+                    <!-- Header Fixo -->
+                    <div class="modal-header" style="padding: 1.5rem 2rem; border-bottom: 1px solid var(--border); background: #1e293b; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <h3 style="margin:0; font-size: 1.4rem; color: #f8fafc; display: flex; align-items: center; gap: 0.75rem;">
+                                <span style="background: var(--primary); padding: 0.5rem; border-radius: 8px;">🚀</span>
+                                Iniciar Máquina de Vendas
+                            </h3>
+                            <p style="margin: 0.5rem 0 0 0; color: var(--text-secondary); font-size: 0.9rem;">Configure sua campanha e dispare mensagens automáticas.</p>
+                        </div>
+                        <button id="btnCloseCampaignModal"
+                            style="background: rgba(255,255,255,0.05); border: 1px solid var(--border); width: 36px; height: 36px; border-radius: 8px; color: var(--text-secondary); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s;">&times;</button>
+                    </div>
+
+                    <!-- Corpo com Scroll -->
+                    <div class="modal-body" style="padding: 2rem; overflow-y: auto; background: #0f172a;">
+                        <form id="campaignForm" class="styled-form">
+                            <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 2rem;">
+                                
+                                <!-- Coluna Esquerda: Configurações -->
+                                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                                    <div class="form-section-card" style="background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
+                                        <label style="font-weight: 600; font-size: 0.95rem; display:block; margin-bottom: 0.83rem; color: var(--text-light);">Tabela Alvo (Leads):</label>
+                                        <select id="tableTarget"
+                                            style="width: 100%; padding: 0.8rem; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: var(--text-light); font-size: 0.95rem;">
+                                            <option value="leads">Leads Principais (Padrão)</option>
+                                            <option value="leads_gerais">Leads Gerais (Mineração)</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-section-card" style="background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
+                                        <label style="font-weight: 600; font-size: 0.95rem; display:block; margin-bottom: 1rem; color: var(--text-light);">Canais e Estratégia:</label>
+                                        <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+                                            <label class="checkbox-box" style="background: #0f172a; border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                                                <input type="checkbox" id="cWa" checked> 💬 WhatsApp Inteligente
+                                            </label>
+                                            <label class="checkbox-box" style="background: #0f172a; border: 1px solid var(--border); padding: 0.75rem; border-radius: 8px; cursor: pointer;">
+                                                <input type="checkbox" id="cEmail" checked> 📧 Cold E-mail
+                                            </label>
+                                            <label class="checkbox-box" style="background: rgba(var(--accent-rgb), 0.1); border: 1px solid var(--accent); padding: 0.75rem; border-radius: 8px; cursor: pointer; color: var(--accent);">
+                                                <input type="checkbox" id="cABTest"> 🧪 Ativar Teste A/B
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                    <div style="margin-top: auto; display: grid; gap: 1rem;">
+                                        <button type="button" id="btnStartCampaign" class="btn primary pulse-btn" style="padding: 1.25rem; font-size: 1.1rem; border-radius: 12px; font-weight: 600;">⚡ Iniciar Disparos</button>
+                                        <button type="button" id="btnStopCampaign" class="btn danger" style="padding: 1.25rem; font-size: 1.1rem; border-radius: 12px; opacity: 0.5; cursor: not-allowed;" disabled>🛑 Parar Tudo</button>
+                                    </div>
+                                </div>
+
+                                <!-- Coluna Direita: Mensagens -->
+                                <div id="messageFields" style="display: flex; flex-direction: column; gap: 1.5rem;">
+                                    <!-- WhatsApp Message -->
+                                    <div id="waMsgSection" class="msg-config-box" style="background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(37, 211, 102, 0.2);">
+                                        <h4 style="color: var(--wa-color); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
+                                            <span style="background: var(--wa-color); color: white; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">WP</span>
+                                            Configuração de WhatsApp
+                                        </h4>
+                                        
+                                        <div class="form-group" style="margin-bottom: 1rem;">
+                                            <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Variação A (Copy Principal)</label>
+                                            <textarea id="waMessage" placeholder="Olá {{nome}}, vi que sua empresa em {{cidade}}..." style="width: 100%; min-height: 120px; background: #0f172a; border: 1px solid var(--border); color: #f8fafc; padding: 1rem; border-radius: 8px; resize: vertical; line-height: 1.5;"></textarea>
+                                        </div>
+                                        
+                                        <div id="waVariantB" class="form-group" style="display: none; margin-top: 1.5rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+                                            <label style="font-size: 0.85rem; color: var(--accent); display: block; margin-bottom: 0.5rem;">Variação B (A/B Test)</label>
+                                            <textarea id="waMessageB" placeholder="Oi {{nome}}, tudo bem? Notei que vocês..." style="width: 100%; min-height: 120px; background: #0f172a; border: 1px solid var(--border); color: #f8fafc; padding: 1rem; border-radius: 8px; resize: vertical; line-height: 1.5;"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Email Message -->
+                                    <div id="emailMsgSection" class="msg-config-box" style="background: #1e293b; padding: 1.5rem; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.2);">
+                                        <h4 style="color: var(--accent); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 8px; font-size: 1.1rem;">
+                                            <span style="background: var(--accent); color: white; width: 28px; height: 28px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;">@</span>
+                                            Configuração de Cold E-mail
+                                        </h4>
+                                        
+                                        <div class="form-group">
+                                            <div style="margin-bottom: 1.5rem;">
+                                                <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Assunto (Variação A)</label>
+                                                <input type="text" id="emailSubject" placeholder="Oportunidade para {{nome}}" style="width: 100%; padding: 0.85rem; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: white;">
+                                            </div>
+                                            
+                                            <label style="font-size: 0.85rem; color: var(--text-secondary); display: block; margin-bottom: 0.5rem;">Corpo do E-mail (Variação A)</label>
+                                            <textarea id="emailBody" placeholder="Olá {{nome}}, ..." style="width: 100%; min-height: 140px; background: #0f172a; border: 1px solid var(--border); color: #f8fafc; padding: 1rem; border-radius: 8px; resize: vertical; line-height: 1.5;"></textarea>
+                                        </div>
+
+                                        <div id="emailVariantB" style="display: none; margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 1.5rem;">
+                                            <div style="margin-bottom: 1.5rem;">
+                                                <label style="font-size: 0.85rem; color: var(--accent); display: block; margin-bottom: 0.5rem;">Assunto (Variação B)</label>
+                                                <input type="text" id="emailSubjectB" placeholder="Dúvida sobre a {{nome}}" style="width: 100%; padding: 0.85rem; background: #0f172a; border: 1px solid var(--border); border-radius: 8px; color: white;">
+                                            </div>
+                                            
+                                            <label style="font-size: 0.85rem; color: var(--accent); display: block; margin-bottom: 0.5rem;">Corpo do E-mail (Variação B)</label>
+                                            <textarea id="emailBodyB" placeholder="Bom dia {{nome}}, ..." style="width: 100%; min-height: 140px; background: #0f172a; border: 1px solid var(--border); color: #f8fafc; padding: 1rem; border-radius: 8px; resize: vertical; line-height: 1.5;"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HISTÓRICO DE CAMPANHAS VIEW -->
+            <div id="historico" class="view-panel">
+                <div class="history-layout">
+                    <section class="leads-section" style="margin-bottom: 2rem;">
+                        <h3 style="margin-bottom: 1.5rem; font-size: 1.2rem;">Relatório de Execução</h3>
+                        <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Selecione uma campanha anterior
+                            para conferir as métricas.</p>
+
+                        <div class="controls">
+                            <select id="campaignSelect" style="flex: 1; padding: 1rem;">
+                                <option value="">Carregando histórico...</option>
+                            </select>
+                            <button id="btnRefreshHistory" class="btn primary" style="padding: 0 1.5rem;">♻️ Atualizar
+                                Histórico</button>
+                        </div>
+                    </section>
+
+                    <section id="campaignDashboard" style="display: none;">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <h3>Total Processado</h3>
+                                <div class="value" id="histTotal" style="color: #fff;">0</div>
+                            </div>
+                            <div class="stat-card success">
+                                <h3>E-mails Entregues</h3>
+                                <div class="value" id="histEmail">0</div>
+                            </div>
+                            <div class="stat-card success-wa">
+                                <h3>WhatsApp Entregues</h3>
+                                <div class="value" id="histWa">0</div>
+                            </div>
+                        </div>
+
+                        <div class="dashboard-columns">
+                            <div class="side-column"
+                                style="display: flex; flex-direction: column; gap: 1.5rem; flex: 1;">
+                                <section class="chart-section"
+                                    style="background: var(--bg-card); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border);">
+                                    <h3
+                                        style="margin-bottom: 1rem; font-size: 0.9rem; color: var(--text-light); border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; display: flex; justify-content: space-between;">
+                                        <span>Desempenho Final</span>
+                                        <span>🍕</span>
+                                    </h3>
+                                    <div style="height: 200px; display: flex; justify-content: center;">
+                                        <canvas id="historyChart"></canvas>
+                                    </div>
+                                </section>
+                            </div>
+
+                            <section class="logs-section" style="flex: 2; max-height: 400px;">
+                                <h3>📜 Logs Dessa Sessão</h3>
+                                <div id="historyLogs" class="logs-container"
+                                    style="background: rgba(0,0,0,0.5); padding: 1rem; overflow-y: auto;">
+                                    Selecione uma campanha para ver os logs do disparo.
+                                </div>
+                            </section>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <div id="toast-container"></div>
+</body>
+
+</html>

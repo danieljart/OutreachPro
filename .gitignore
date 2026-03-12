@@ -1,0 +1,22 @@
+# Application
+node_modules
+.env
+.wwebjs_auth
+.wwebjs_cache
+*.log
+session_logs.txt
+
+# Large files
+municipios.json
+municipios.csv
+
+# Editor
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
